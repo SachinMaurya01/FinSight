@@ -2,9 +2,10 @@
 
 Grounded retrieval-augmented generation (RAG) over SEC Form 10-K filings. FinSight retrieves evidence from filing text and structured XBRL facts, answers with inline citations, falls back across LLM providers, verifies numeric and textual claims before returning them, abstains when evidence is missing, and routes investment-advice-like output to human review.
 
+<!--
 > **Status: reference implementation, not a production deployment.** The pipeline and its controls are real and tested. The corpus is two sample filings, the evaluation set is small, and the service has no multi-tenant isolation or horizontal scaling. This README separates what is measured from what is only implemented or planned.
 
-**Quick links:** [Architecture](docs/architecture.svg) · [CLI demo](docs/demo.svg) · [Results](#evaluation) · [Experiments](docs/EXPERIMENTS.md) · [Security](#security) · [API](#api-reference) · [Roadmap](#roadmap)
+**Quick links:** [Architecture](docs/architecture.svg) · [CLI demo](docs/demo.svg) · [Results](#evaluation) · [Experiments](docs/EXPERIMENTS.md) · [Security](#security) · [API](#api-reference) · [Roadmap](#roadmap) -->
 
 
 ## Doc Refernce:
@@ -30,11 +31,11 @@ Grounded retrieval-augmented generation (RAG) over SEC Form 10-K filings. FinSig
 - [Reliability and failure modes](#reliability-and-failure-modes)
 - [Observability](#observability)
 - [Production readiness](#production-readiness)
-<!-- - [Known limitations](#known-limitations) -->
 - [Roadmap](#roadmap)
 - [Project structure](#project-structure)
 - [Components](#components)
 - [Contributing](#contributing)
+<!-- - [Known limitations](#known-limitations) -->
 
 ## Executive summary
 
@@ -42,22 +43,37 @@ Grounded retrieval-augmented generation (RAG) over SEC Form 10-K filings. FinSig
 - **Approach:** section-scoped, metadata-filtered EDGAR chunks; hybrid retrieval (dense + BM25 fused with weighted RRF); cross-encoder reranking; query understanding with comparison decomposition; tiered model routing; provider fallback; numeric and claim verification; abstention; and a human-in-the-loop (HITL) gate for recommendation-like output.
 - **Measured:** offline retrieval ablation on 28 citation-labeled questions. Hybrid + rerank reaches `MRR@8 = 0.9000` (dense-only `0.8661`) and context precision `0.7768` (dense-only `0.7411`).
 <!-- - **Not yet measured:** RAGAS faithfulness (blocked by a dependency issue), end-to-end quality beyond a 3-question smoke run, LLM-based recommendation classification, and load/latency. -->
-- **Production status:** FastAPI service with API-key auth, per-key rate and concurrency limits, request timeouts, HITL review endpoints backed by an audit table, structured logs, Prometheus metrics, Dockerfile, and CI gates. It is not yet hardened for untrusted public traffic (see [Known limitations](#known-limitations)).
+- **Production status:** FastAPI service with API-key auth, per-key rate and concurrency limits, request timeouts, HITL review endpoints backed by an audit table, structured logs, Prometheus metrics, Dockerfile, and CI gates. It is not yet hardened for untrusted public traffic (see [Known limitations]
+  <!--(#known-limitations)).-->
 
 ## Scope
 
-| In scope | Out of scope (today) |
-|---|---|
-| 10-K HTML ingestion for Items 1A, 7, and 8 | 10-Q, 8-K, proxies, transcripts, and full note-level coverage |
-| EDGAR filing discovery and download with throttling and retries; idempotent `(accession, chunk_index)` upserts | Multi-company backfill orchestration and scheduling |
-| Text and structured table chunks with ticker, CIK, form, year, section, and accession metadata | Full XBRL taxonomy coverage and rowspan/colspan reconstruction |
-| SEC XBRL companyfacts for TTM diluted EPS | Concept alias coverage beyond the checked tickers |
-| Dense + BM25 hybrid retrieval with metadata prefilters and reranking | Parent-child retrieval and learned sparse retrieval |
-| Query understanding (regex, optional LLM) with ticker comparison decomposition | Multi-turn query rewriting and HyDE |
-| Provider routing and fallback (OpenAI → Groq → Gemini → vLLM) | Tenant isolation and per-resource authorization |
-| Numeric-aware verification, optional LLM claim judge, abstention | Calibrated NLI-grade entailment |
-| HITL gate for recommendation-like output, with audit logging | Investment advice, portfolio execution, or recommendations of any kind |
-| FastAPI service, Docker image, offline retrieval ablation, eval harness | Hosted UI, SLO dashboards, on-call runbooks |
+| In scope |
+|---|
+| 10-K HTML ingestion for Items 1A, 7, and 8 |
+| EDGAR filing discovery and download with throttling and retries; idempotent `(accession, chunk_index)` upserts |
+| Text and structured table chunks with ticker, CIK, form, year, section, and accession metadata |
+| SEC XBRL companyfacts for TTM diluted EPS |
+| Dense + BM25 hybrid retrieval with metadata prefilters and reranking |
+| Query understanding (regex, optional LLM) with ticker comparison decomposition |
+| Provider routing and fallback (OpenAI → Groq → Gemini → vLLM) |
+| Numeric-aware verification, optional LLM claim judge, abstention |
+| HITL gate for recommendation-like output, with audit logging |
+| FastAPI service, Docker image, offline retrieval ablation, eval harness |
+
+<!--
+| Out of scope (today) |
+|---|
+| 10-Q, 8-K, proxies, transcripts, and full note-level coverage |
+| Multi-company backfill orchestration and scheduling |
+| Full XBRL taxonomy coverage and concept alias coverage beyond the checked tickers |
+| Parent-child retrieval and learned sparse retrieval |
+| Multi-turn query rewriting and HyDE |
+| Tenant isolation and per-resource authorization |
+| Calibrated NLI-grade entailment |
+| Investment advice, portfolio execution, or recommendations of any kind |
+| Hosted UI, SLO dashboards, on-call runbooks |
+-->
 
 ## Architecture
 
@@ -409,7 +425,8 @@ PRD targets are used where defined. "Current" is measured only where evidence ex
 - `--metrics ragas`: RAGAS (`faithfulness`, `context_precision`, `context_recall`, `answer_relevancy`). Requires a working RAGAS install and a judge key. It fails fast and does not silently downgrade.
 - `--metrics auto`: tries RAGAS once and records `metrics_backend: heuristic` and `metrics_fallback_reason` in the output.
 
-> **Known dependency issue:** the checked-in lock (`ragas 0.3.1`) imports `PIL` and a removed `langchain_community` module. `--metrics ragas` currently exits with an actionable error. Pin a compatible `ragas` and `langchain-community` pair before publishing RAGAS numbers.
+<!--
+> **Known dependency issue:** the checked-in lock (`ragas 0.3.1`) imports `PIL` and a removed `langchain_community` module. `--metrics ragas` currently exits with an actionable error. Pin a compatible `ragas` and `langchain-community` pair before publishing RAGAS numbers. -->
 
 ## Testing and quality gates
 
