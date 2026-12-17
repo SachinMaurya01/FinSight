@@ -29,6 +29,7 @@ class GraphState(TypedDict, total=False):
     tokens_in: int
     tokens_out: int
     sources: list[str]
+    citations: list[dict[str, Any]]  # expanded passages for the UI citation drawer
     error: str | None
     degraded_reason: str | None
     tool_results: list[dict[str, Any]]

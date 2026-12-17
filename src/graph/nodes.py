@@ -429,6 +429,36 @@ def human_review_gate_node(state: GraphState) -> dict[str, Any]:
     return {"is_recommendation": True, "hitl_approved": True, "hitl_feedback": str(feedback)}
 
 
+def _citations(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Build the UI-facing citation list from the already-retrieved chunks.
+
+    Purely additive response data: ``index`` is the 1-based rank of the chunk
+    in the retrieved list so inline ``[n]`` markers map to ``citations[n-1]``.
+    No new retrieval work; passages come straight from ``state["chunks"]``.
+    """
+    citations: list[dict[str, Any]] = []
+    for rank, row in enumerate(chunks, start=1):
+        cik = row.get("cik")
+        citations.append(
+            {
+                "index": rank,
+                "ticker": row.get("ticker"),
+                "cik": str(cik) if cik is not None else None,
+                "form_type": row.get("form_type") or row.get("filing_type"),
+                "fiscal_period": row.get("fiscal_period"),
+                "fiscal_year": row.get("fiscal_year"),
+                "section": row.get("section"),
+                "accession": row.get("accession"),
+                "filed_at": row.get("filed_at"),
+                "chunk_index": row.get("chunk_index"),
+                "chunk_type": row.get("chunk_type") or "text",
+                "unit_scale": row.get("unit_scale"),
+                "text": row.get("content"),
+            }
+        )
+    return citations
+
+
 def finalize_node(state: GraphState) -> dict[str, Any]:
     """Assemble final response with inline citations."""
     verification = state.get("verification")
@@ -461,4 +491,4 @@ def finalize_node(state: GraphState) -> dict[str, Any]:
             for row in state.get("chunks", [])
         }
     )
-    return {"answer": answer, "sources": sources}
+    return {"answer": answer, "sources": sources, "citations": _citations(state.get("chunks", []))}

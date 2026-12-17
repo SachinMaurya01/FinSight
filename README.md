@@ -24,6 +24,7 @@ Grounded retrieval-augmented generation (RAG) over SEC Form 10-K filings. FinSig
 - [Design decisions](#design-decisions)
 - [Quickstart](#quickstart)
 - [API reference](#api-reference)
+- [Frontend](#frontend)
 - [Configuration](#configuration)
 - [Evaluation](#evaluation)
 - [Testing and quality gates](#testing-and-quality-gates)
@@ -274,6 +275,10 @@ A rejection returns the withheld message instead of the draft. Every decision is
 | 429 | Per-key rate limit or concurrency cap exceeded (`Retry-After` header set) |
 | 503 | Authentication store unavailable, audit store unavailable (review), or readiness failure |
 | 504 | Request exceeded `REQUEST_TIMEOUT_SECONDS` |
+
+## Frontend
+
+The product surface (chat, streaming, clickable citations, reviewer page) is specified in [docs/FRONTEND.md](docs/FRONTEND.md): a Next.js app in `frontend/` that proxies the API above, renders SSE token streams and inline citation chips, and adds a reviewer page over the `/v1/reviews` endpoints. Spec status; implementation is a follow-up task.
 
 ## Configuration
 

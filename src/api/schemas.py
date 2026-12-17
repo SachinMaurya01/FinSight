@@ -21,6 +21,29 @@ class AskRequest(BaseModel):
     thread_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
+class Citation(BaseModel):
+    """Expanded source passage behind one inline ``[n]`` marker.
+
+    Built in ``finalize`` from the already-retrieved chunks (additive; no new
+    retrieval work). ``index`` is the 1-based position of the chunk in the
+    retrieved list, matching the ``[n]`` markers the LLM is asked to emit.
+    """
+
+    index: int
+    ticker: str | None = None
+    cik: str | None = None
+    form_type: str | None = None
+    fiscal_period: str | None = None
+    fiscal_year: int | None = None
+    section: str | None = None
+    accession: str | None = None
+    filed_at: str | None = None
+    chunk_index: int | None = None
+    chunk_type: str = "text"
+    unit_scale: str | None = None
+    text: str | None = None
+
+
 class AskResponse(BaseModel):
     """Response returned by ``POST /v1/ask`` and ``POST /v1/reviews/{thread_id}``."""
 
@@ -28,6 +51,7 @@ class AskResponse(BaseModel):
     status: QueueStatus
     answer: str | None = None
     sources: list[str] = Field(default_factory=list)
+    citations: list[Citation] | None = None
     provider: str | None = None
     tier: str | None = None
     verification: dict[str, Any] | None = None

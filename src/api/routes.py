@@ -129,6 +129,7 @@ def _response(
         status=status,
         answer=answer,
         sources=[] if abstention else _sources(state),
+        citations=None if abstention else state.get("citations"),
         provider=state.get("provider"),
         tier=state.get("tier"),
         verification=verification,
